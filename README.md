@@ -2,7 +2,7 @@
 
 Game keluarga yang bisa dipasang di Android dan iPhone seperti aplikasi biasa, dan tetap bisa dibuka tanpa internet.
 
-Isi game terkunci di `permainan.bin` dan hanya terbuka dengan sandi keluarga. **Jangan tulis sandinya di GitHub.**
+Isi game terkunci di folder `isi` dan hanya terbuka dengan sandi keluarga. **Jangan tulis sandinya di GitHub.**
 
 ## 1. Pasang di GitHub (sekali saja)
 
@@ -36,9 +36,7 @@ Perlu iOS 16.4 atau lebih baru.
 
 ## 4. Memperbarui game
 
-1. Unggah file baru yang diberikan, biasanya hanya `permainan.bin`, ke repository yang sama. File lama tertimpa sendiri.
-2. Tekan **Commit changes** dan tunggu 1 sampai 3 menit.
-3. Tutup game di HP, lalu buka lagi saat ada internet. Sandinya tetap sama.
+Pembaruan dikirim langsung ke repository ini. Tunggu 1 sampai 3 menit, tutup game di HP, lalu buka lagi saat ada internet. Tidak perlu memasang ulang, dan sandinya tetap sama.
 
 ## Kalau ada masalah
 
@@ -54,7 +52,8 @@ Perlu iOS 16.4 atau lebih baru.
 | Berkas | Kegunaan |
 | --- | --- |
 | `index.html` | Halaman pembuka dan sandi |
-| `permainan.bin` | Isi game, terkunci |
+| `versi.json` dan folder `isi` | Isi game, terkunci |
+| `huruf-1.css`, `huruf-2.css` | Huruf Barlow, lisensi SIL OFL 1.1 |
 | `three.min.js` | Pustaka 3D three.js, lisensi MIT |
 | `sw.js` | Menyimpan game untuk dibuka tanpa internet |
 | `manifest.webmanifest` | Nama dan ikon aplikasi |

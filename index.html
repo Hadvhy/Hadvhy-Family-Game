@@ -31,7 +31,10 @@ const app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display
 let ajak=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ajak=e;$('pp').hidden=false;$('lain').hidden=true});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const b64=u=>btoa(String.fromCharCode(...u)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rapi=s=>s.toLowerCase().trim().replace(/[\s_-]+/g,'-');
-let data=null;const ambil=async()=>{if(!data){const r=await fetch('permainan.bin');if(!r.ok)throw Error('unduh');data=new Uint8Array(await r.arrayBuffer())}return data};
+let data=null;const ambil=async()=>{if(!data){const r=await fetch('versi.json');if(!r.ok)throw Error('unduh');const v=await r.json(),b=await Promise.all(v.isi.map(async n=>{const q=await fetch(n);if(!q.ok)throw Error('unduh');return(await q.text()).trim()})),d=un(b.join('')),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',d))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  /* berkas belum lengkap jangan dianggap sandi salah */
+  if(h!==v.sidik)throw Error('unduh');data=d;bersih(v.isi)}return data};
+const bersih=async isi=>{try{const c=await caches.open('hadvhy-family');for(const k of await c.keys()){const p=new URL(k.url).pathname;if(p.includes('/isi/')&&!isi.some(n=>p.endsWith('/'+n)))await c.delete(k)}}catch(e){}};
 /* isi berkas: 16 bita garam, 12 bita iv, lalu isi terkunci (AES-GCM) */
 async function kunciDari(t){const d=await ambil(),k=await crypto.subtle.importKey('raw',new TextEncoder().encode(rapi(t)),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},k,256))}
 async function buka(raw){const d=await ambil(),k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28));return await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
@@ -39,7 +42,7 @@ function main(html){document.open();document.write(html);document.close()}
 function tanya(){$('s').textContent='Game keluarga. Masukkan sandi satu kali saja di HP ini.';$('f').hidden=false}
 let siap=null;$('f').onsubmit=async e=>{e.preventDefault();const t=$('k').value;if(!t.trim())return;$('t').disabled=true;$('t').textContent='Membuka…';$('g').textContent='';try{const raw=await kunciDari(t);siap=await buka(raw);ls.b(KN,b64(raw));$('f').hidden=true;if(app)return main(siap);$('s').textContent='Sandi benar.';$('p').hidden=false;if(ios)$('ios').hidden=false;else if(ajak)$('pp').hidden=false;else $('lain').hidden=false}catch(x){$('g').textContent=x.message==='unduh'||x instanceof TypeError?'Game belum terunduh. Periksa internet lalu coba lagi.':'Sandinya belum cocok. Coba periksa ejaannya.'}$('t').disabled=false;$('t').textContent='Buka'};
 $('pp').onclick=async()=>{if(!ajak)return;ajak.prompt();await ajak.userChoice;ajak=null;$('pp').hidden=true};$('m').onclick=()=>{ls.b(PL,'1');main(siap)};
-(async()=>{if(!window.crypto?.subtle||!window.DecompressionStream){$('s').textContent='Browser ini terlalu lama untuk game ini. Perbarui Chrome atau iOS, lalu coba lagi.';return}const r=ls.a(KN);if(!r)return tanya();try{const h=await buka(un(r));main(h)}catch(e){if(e.message==='unduh'||e instanceof TypeError){$('s').textContent='Tidak ada internet dan game belum tersimpan di HP ini. Sambungkan internet lalu buka lagi.';return}ls.c(KN);tanya()}})()})();
+(async()=>{if(!window.crypto?.subtle||!window.DecompressionStream){$('s').textContent='Browser ini terlalu lama untuk game ini. Perbarui Chrome atau iOS, lalu coba lagi.';return}const r=ls.a(KN);if(!r)return tanya();try{const h=await buka(un(r));main(h)}catch(e){if(e.message==='unduh'||e instanceof TypeError){$('s').textContent='Game belum bisa diunduh. Periksa internet, tunggu sebentar, lalu buka lagi.';return}ls.c(KN);tanya()}})()})();
 </script>
 </body>
 </html>
